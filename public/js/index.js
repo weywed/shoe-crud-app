@@ -1,31 +1,49 @@
 let products = []
+let isAdmin = false
+let editingId = null
 
 const list = document.getElementById('productList')
 const search = document.getElementById('search')
 const supplier = document.getElementById('supplier')
 const sort = document.getElementById('sort')
+const modal = document.getElementById('productModal')
+const form = document.getElementById('productForm')
+const addButton = document.getElementById('addProduct')
+const preview = document.getElementById('photoPreview')
 
 async function loadProducts() {
     try {
-        const userResponse = await fetch('/api/user')
+        const response = await fetch('/api/products')
 
-        if (!userResponse.ok) {
+        if (!response.ok) {
+            throw new Error('Ошибка загрузки товаров')
+        }
+
+        products = await response.json()
+
+        filterProducts()
+    } catch (error) {
+        list.textContent = 'Не удалось загрузить товары'
+    }
+}
+
+async function init() {
+    try {
+        const response = await fetch('/api/user')
+
+        if (!response.ok) {
             window.location.href = '/'
             return
         }
 
-        const user = await userResponse.json()
+        const user = await response.json()
 
         document.getElementById('userName').textContent = user.full_name
         document.getElementById('userRole').textContent = user.role
 
-        const response = await fetch('/api/products')
+        isAdmin = user.role === 'Администратор'
 
-        if (!response.ok) {
-            throw new Error('Ошибка загрузки')
-        }
-
-        products = await response.json()
+        await loadProducts()
 
         if (user.role !== 'Гость') {
             document.getElementById('filters').hidden = false
@@ -44,9 +62,12 @@ async function loadProducts() {
             sort.addEventListener('change', filterProducts)
         }
 
-        showProducts(products)
+        if (isAdmin) {
+            addButton.hidden = false
+            await loadAttributes()
+        }
     } catch (error) {
-        list.textContent = 'Не удалось загрузить товары. Обновите страницу.'
+        alert('Ошибка загрузки данных')
     }
 }
 
@@ -125,6 +146,29 @@ function showProducts(items) {
         discount.textContent = product.discount + '%'
 
         card.append(image, info, discount)
+
+        if (isAdmin) {
+            const actions = document.createElement('div')
+            actions.className = 'product-actions'
+
+            const editButton = document.createElement('button')
+            editButton.textContent = 'Редактировать'
+
+            editButton.onclick = () => openForm(product.id)
+
+            const deleteButton = document.createElement('button')
+            deleteButton.textContent = 'Удалить'
+            deleteButton.className = 'delete-btn'
+
+            deleteButton.onclick = () => deleteProduct(product.id)
+
+            actions.append(editButton, deleteButton)
+            card.appendChild(actions)
+
+            info.style.cursor = 'pointer'
+            info.onclick = () => openForm(product.id)
+        }
+
         list.appendChild(card)
     })
 }
@@ -163,4 +207,160 @@ function filterProducts() {
     showProducts(result)
 }
 
-loadProducts()
+async function loadAttributes() {
+    const response = await fetch('/api/attributes')
+
+    if (!response.ok) {
+        throw new Error('Ошибка загрузки справочников')
+    }
+
+    const data = await response.json()
+
+    fillSelect('category_id', data.categories)
+    fillSelect('manufacturer_id', data.manufacturers)
+    fillSelect('supplier_id', data.suppliers)
+}
+
+function fillSelect(name, items) {
+    const select = form.elements[name]
+    select.innerHTML = ''
+
+    items.forEach(item => {
+        const option = document.createElement('option')
+        option.value = item.id
+        option.textContent = item.name
+        select.appendChild(option)
+    })
+}
+
+async function openForm(id = null) {
+    if (!isAdmin || modal.open) return
+
+    editingId = id
+    form.reset()
+
+    preview.src = '/images/picture.png'
+
+    document.getElementById('idBlock').hidden = !id
+
+    document.getElementById('formTitle').textContent =
+        id ? 'Редактирование товара' : 'Добавление товара'
+
+    modal.showModal()
+
+    if (id) {
+        try {
+            const response = await fetch('/api/products/' + id)
+
+            if (!response.ok) {
+                throw new Error('Товар не найден')
+            }
+
+            const product = await response.json()
+
+            document.getElementById('productId').value = product.id
+
+            const fields = [
+                'article',
+                'name',
+                'category_id',
+                'manufacturer_id',
+                'supplier_id',
+                'price',
+                'unit',
+                'stock_quantity',
+                'discount',
+                'description'
+            ]
+
+            fields.forEach(field => {
+                form.elements[field].value = product[field] ?? ''
+            })
+
+            preview.src = '/images/' + (product.photo || 'picture.png')
+        } catch (error) {
+            modal.close()
+            alert('Не удалось загрузить данные товара')
+        }
+    }
+}
+
+form.addEventListener('submit', async event => {
+    event.preventDefault()
+
+    const data = new FormData(form)
+
+    const url = editingId
+        ? '/api/products/' + editingId
+        : '/api/products'
+
+    const method = editingId ? 'PUT' : 'POST'
+
+    const saveButton = form.querySelector('button[type="submit"]')
+    saveButton.disabled = true
+
+    try {
+        const response = await fetch(url, {
+            method,
+            body: data
+        })
+
+        const result = await response.json()
+
+        if (!response.ok) {
+            alert(result.error)
+            return
+        }
+
+        modal.close()
+
+        alert(editingId ? 'Товар изменён' : 'Товар добавлен')
+
+        await loadProducts()
+    } catch (error) {
+        alert('Ошибка сохранения товара')
+    } finally {
+        saveButton.disabled = false
+    }
+})
+
+async function deleteProduct(id) {
+    if (!confirm('Вы действительно хотите удалить товар?')) {
+        return
+    }
+
+    try {
+        const response = await fetch('/api/products/' + id, {
+            method: 'DELETE'
+        })
+
+        const result = await response.json()
+
+        if (!response.ok) {
+            alert(result.error)
+            return
+        }
+
+        alert('Товар успешно удалён')
+
+        await loadProducts()
+    } catch (error) {
+        alert('Ошибка удаления товара')
+    }
+}
+
+form.elements.photo.addEventListener('change', event => {
+    const file = event.target.files[0]
+
+    if (file) {
+        preview.src = URL.createObjectURL(file)
+    }
+})
+
+addButton.onclick = () => openForm()
+
+document.getElementById('cancelBtn').onclick = () => {
+    modal.close()
+}
+
+init()

@@ -39,10 +39,61 @@
             </select>
         </div>
 
+        <button id="addProduct" hidden>Добавить товар</button>
         <p id="count"></p>
 
         <div id="productList"></div>
     </main>
+
+    <dialog id="productModal">
+    <h2 id="formTitle">Добавление товара</h2>
+
+    <form id="productForm">
+        <div id="idBlock" hidden>
+            <label>ID товара</label>
+            <input id="productId" readonly>
+        </div>
+
+        <label>Артикул</label>
+        <input name="article" maxlength="30" required>
+
+        <label>Наименование</label>
+        <input name="name" maxlength="200" required>
+
+        <label>Категория</label>
+        <select name="category_id" required></select>
+
+        <label>Производитель</label>
+        <select name="manufacturer_id" required></select>
+
+        <label>Поставщик</label>
+        <select name="supplier_id" required></select>
+
+        <label>Цена (руб.)</label>
+        <input name="price" type="number" min="0" step="0.01" required>
+
+        <label>Единица измерения</label>
+        <input name="unit" value="шт." maxlength="20" required>
+
+        <label>Количество на складе</label>
+        <input name="stock_quantity" type="number" min="0" required>
+
+        <label>Скидка (%)</label>
+        <input name="discount" type="number" min="0" max="100" value="0" required>
+
+        <label>Описание</label>
+        <textarea name="description" rows="3"></textarea>
+
+        <label>Фотография</label>
+        <img id="photoPreview" src="/images/picture.png" alt="Фото товара">
+        <input name="photo" type="file" accept="image/*">
+
+        <div class="form-buttons">
+            <button type="submit">Сохранить</button>
+            <button type="button" id="cancelBtn">Назад</button>
+        </div>
+    </form>
+</dialog>
 
     <script src="/js/index.js"></script>
 

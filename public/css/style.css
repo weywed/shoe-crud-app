@@ -156,3 +156,92 @@ input {
         font-size: 20px;
     }
 }
+button {
+    background: #00FA9A;
+    border: 1px solid #777;
+    border-radius: 4px;
+    padding: 10px 18px;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(0.9);
+}
+
+#addProduct {
+    margin-bottom: 10px;
+}
+
+.product-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.delete-btn {
+    background: #ffb3b3;
+}
+
+#productModal {
+    width: 500px;
+    max-width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid #777;
+    border-top: 8px solid #7FFF00;
+    border-radius: 8px;
+    padding: 25px;
+    background: white;
+}
+
+#productModal::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+#productModal h2 {
+    margin-top: 0;
+}
+
+#productForm label {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    font-size: 17px;
+}
+
+#productForm input,
+#productForm select,
+#productForm textarea {
+    width: 100%;
+    padding: 8px;
+    font-size: 16px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+}
+
+#productForm textarea {
+    resize: vertical;
+}
+
+#photoPreview {
+    display: block;
+    width: 150px;
+    height: 100px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+#cancelBtn {
+    background: #ddd;
+}
+
+#productId {
+    background: #eee;
+}
