@@ -3,6 +3,7 @@ const session = require('express-session')
 const bcrypt = require('bcryptjs')
 const path = require('path')
 const pool = require('./db')
+const { getProducts } = require('./queries')
 
 const app = express()
 const port = process.env.PORT || 5000
@@ -63,12 +64,36 @@ app.get('/guest', (req, res) => {
     res.redirect('/products')
 })
 
+app.use('/js', express.static(path.join(__dirname, 'public/js')))
+
 app.get('/products', (req, res) => {
     if (!req.session.user) {
         return res.redirect('/')
     }
 
+    res.sendFile(path.join(__dirname, 'public', 'index.html'))
+})
+
+app.get('/api/user', (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json({ error: 'Необходим вход' })
+    }
+
     res.json(req.session.user)
+})
+
+app.get('/api/products', async (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json({ error: 'Необходим вход' })
+    }
+
+    try {
+        const products = await getProducts()
+        res.json(products)
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: 'Ошибка загрузки товаров' })
+    }
 })
 
 app.get('/logout', (req, res) => {

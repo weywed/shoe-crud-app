@@ -1,0 +1,158 @@
+* {
+    box-sizing: border-box;
+    font-family: "Times New Roman", serif;
+}
+
+body {
+    margin: 0;
+    background: #FFFFFF;
+    color: #000;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #7FFF00;
+    padding: 15px 5%;
+}
+
+.company {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.company img {
+    width: 75px;
+}
+
+h1 {
+    font-size: 30px;
+}
+
+.user {
+    text-align: right;
+    font-size: 18px;
+}
+
+.user a {
+    display: inline-block;
+    margin-top: 8px;
+    background: #00FA9A;
+    padding: 7px 20px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    color: black;
+    text-decoration: none;
+}
+
+main {
+    max-width: 1150px;
+    margin: 25px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    text-align: center;
+    font-size: 28px;
+}
+
+.filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+[hidden] {
+    display: none;
+}
+
+input, select {
+    padding: 10px;
+    font-size: 17px;
+    border: 1px solid #999;
+    border-radius: 4px;
+    background: white;
+}
+
+input {
+    flex: 1;
+}
+
+#count {
+    font-size: 18px;
+}
+
+.product {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid #555;
+    background: white;
+}
+
+.product img {
+    width: 200px;
+    height: 150px;
+    object-fit: contain;
+    background: white;
+}
+
+.product-info {
+    flex: 1;
+}
+
+.product-info h3 {
+    margin: 0 0 10px;
+    font-size: 21px;
+}
+
+.product-info p {
+    margin: 5px 0;
+    font-size: 17px;
+}
+
+.discount {
+    min-width: 110px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.old-price {
+    color: red;
+    text-decoration: line-through;
+    margin-right: 10px;
+}
+
+.new-price {
+    color: black;
+    font-weight: bold;
+}
+
+.big-discount {
+    background: #2E8B57;
+}
+
+.out-of-stock {
+    background: lightblue;
+}
+
+@media (max-width: 700px) {
+    .product {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .company h1 {
+        font-size: 20px;
+    }
+}

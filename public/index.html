@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог обуви</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="/images/Icon.ico">
+</head>
+<body>
+
+    <header>
+        <div class="company">
+            <img src="/images/Icon.JPG" alt="Логотип">
+            <h1>ООО «Обувь»</h1>
+        </div>
+
+        <div class="user">
+            <div id="userName"></div>
+            <div id="userRole"></div>
+            <a href="/logout">Выйти</a>
+        </div>
+    </header>
+
+    <main>
+        <h2>Каталог товаров</h2>
+
+        <div class="filters" id="filters" hidden>
+            <input type="search" id="search" placeholder="Поиск товаров">
+
+            <select id="supplier">
+                <option value="">Все поставщики</option>
+            </select>
+
+            <select id="sort">
+                <option value="">Без сортировки</option>
+                <option value="asc">Количество по возрастанию</option>
+                <option value="desc">Количество по убыванию</option>
+            </select>
+        </div>
+
+        <p id="count"></p>
+
+        <div id="productList"></div>
+    </main>
+
+    <script src="/js/index.js"></script>
+
+</body>
+</html>
