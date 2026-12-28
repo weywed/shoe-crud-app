@@ -245,3 +245,45 @@ button:hover {
 #productId {
     background: #eee;
 }
+#messageModal {
+    width: 400px;
+    max-width: 90%;
+    padding: 25px;
+    border: 1px solid #777;
+    border-top: 8px solid #7FFF00;
+    border-radius: 8px;
+    text-align: center;
+    background: white;
+}
+
+#messageModal::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+#messageTitle {
+    margin-top: 0;
+    font-size: 24px;
+}
+
+#messageText {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+.message-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+#messageCancel {
+    background: #ddd;
+}
+
+#messageModal.error {
+    border-top-color: red;
+}
+
+#messageModal.warning {
+    border-top-color: orange;
+}

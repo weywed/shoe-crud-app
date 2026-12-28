@@ -11,6 +11,43 @@ const form = document.getElementById('productForm')
 const addButton = document.getElementById('addProduct')
 const preview = document.getElementById('photoPreview')
 
+function showMessage(text, type = 'info') {
+    const message = document.getElementById('messageModal')
+    const title = document.getElementById('messageTitle')
+    const content = document.getElementById('messageText')
+    const ok = document.getElementById('messageOk')
+    const cancel = document.getElementById('messageCancel')
+
+    const titles = {
+        info: 'ℹ Информация',
+        error: '❌ Ошибка',
+        warning: '⚠ Предупреждение'
+    }
+
+    title.textContent = titles[type]
+    content.textContent = text
+    message.className = type
+
+    cancel.hidden = type !== 'warning'
+    ok.textContent = type === 'warning' ? 'Удалить' : 'ОК'
+
+    return new Promise(resolve => {
+        ok.onclick = () => {
+            message.close()
+            resolve(true)
+        }
+
+        cancel.onclick = () => {
+            message.close()
+            resolve(false)
+        }
+
+        message.oncancel = () => resolve(false)
+
+        message.showModal()
+    })
+}
+
 async function loadProducts() {
     try {
         const response = await fetch('/api/products')
@@ -24,6 +61,7 @@ async function loadProducts() {
         filterProducts()
     } catch (error) {
         list.textContent = 'Не удалось загрузить товары'
+        showMessage('Не удалось загрузить товары. Обновите страницу.', 'error')
     }
 }
 
@@ -63,11 +101,11 @@ async function init() {
         }
 
         if (isAdmin) {
-            addButton.hidden = false
             await loadAttributes()
+            addButton.hidden = false
         }
     } catch (error) {
-        alert('Ошибка загрузки данных')
+        showMessage('Ошибка загрузки данных. Обновите страницу.', 'error')
     }
 }
 
@@ -153,13 +191,11 @@ function showProducts(items) {
 
             const editButton = document.createElement('button')
             editButton.textContent = 'Редактировать'
-
             editButton.onclick = () => openForm(product.id)
 
             const deleteButton = document.createElement('button')
             deleteButton.textContent = 'Удалить'
             deleteButton.className = 'delete-btn'
-
             deleteButton.onclick = () => deleteProduct(product.id)
 
             actions.append(editButton, deleteButton)
@@ -249,6 +285,9 @@ async function openForm(id = null) {
     modal.showModal()
 
     if (id) {
+        const saveButton = form.querySelector('button[type="submit"]')
+        saveButton.disabled = true
+
         try {
             const response = await fetch('/api/products/' + id)
 
@@ -257,6 +296,8 @@ async function openForm(id = null) {
             }
 
             const product = await response.json()
+
+            if (!modal.open || editingId !== id) return
 
             document.getElementById('productId').value = product.id
 
@@ -279,9 +320,17 @@ async function openForm(id = null) {
 
             preview.src = '/images/' + (product.photo || 'picture.png')
         } catch (error) {
-            modal.close()
-            alert('Не удалось загрузить данные товара')
+            if (editingId === id) {
+                modal.close()
+                showMessage('Не удалось загрузить данные товара. Повторите попытку.', 'error')
+            }
+        } finally {
+            if (editingId === id) {
+                saveButton.disabled = false
+            }
         }
+    } else {
+        form.querySelector('button[type="submit"]').disabled = false
     }
 }
 
@@ -308,24 +357,29 @@ form.addEventListener('submit', async event => {
         const result = await response.json()
 
         if (!response.ok) {
-            alert(result.error)
+            showMessage(result.error, 'error')
             return
         }
 
         modal.close()
 
-        alert(editingId ? 'Товар изменён' : 'Товар добавлен')
+        await showMessage(editingId ? 'Товар изменён' : 'Товар добавлен')
 
         await loadProducts()
     } catch (error) {
-        alert('Ошибка сохранения товара')
+        showMessage('Проверьте введённые данные и повторите сохранение.', 'error')
     } finally {
         saveButton.disabled = false
     }
 })
 
 async function deleteProduct(id) {
-    if (!confirm('Вы действительно хотите удалить товар?')) {
+    const confirmed = await showMessage(
+        'Вы действительно хотите удалить товар? Это действие нельзя отменить.',
+        'warning'
+    )
+
+    if (!confirmed) {
         return
     }
 
@@ -337,15 +391,15 @@ async function deleteProduct(id) {
         const result = await response.json()
 
         if (!response.ok) {
-            alert(result.error)
+            showMessage(result.error, 'error')
             return
         }
 
-        alert('Товар успешно удалён')
+        await showMessage('Товар успешно удалён')
 
         await loadProducts()
     } catch (error) {
-        alert('Ошибка удаления товара')
+        showMessage('Не удалось удалить товар. Повторите попытку.', 'error')
     }
 }
 
